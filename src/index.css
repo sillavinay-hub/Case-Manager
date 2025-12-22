@@ -1,0 +1,171 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    body {
+        @apply bg-slate-50 text-slate-900 antialiased;
+    }
+
+    /* Improve default focus styles */
+    :focus-visible {
+        @apply outline-none ring-2 ring-primary-500 ring-offset-2;
+    }
+
+    /* Smoother scrolling */
+    html {
+        scroll-behavior: smooth;
+    }
+
+    /* Reduce motion for accessibility */
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+        }
+    }
+}
+
+@layer components {
+    /* Form input base styles */
+    .input {
+        @apply w-full px-3 py-2 border border-slate-300 rounded-lg text-sm
+               focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500
+               disabled:bg-slate-100 disabled:text-slate-500 disabled:cursor-not-allowed
+               placeholder:text-slate-400 transition-shadow;
+    }
+
+    /* Card component */
+    .card {
+        @apply bg-white rounded-lg border border-slate-200 overflow-hidden transition-shadow;
+    }
+
+    .card:hover {
+        @apply shadow-sm;
+    }
+
+    .card-header {
+        @apply px-6 py-4 border-b border-slate-200;
+    }
+
+    .card-body {
+        @apply p-6;
+    }
+
+    /* Section header for forms */
+    .section-header {
+        @apply text-sm font-medium text-slate-500 uppercase tracking-wider border-b border-slate-200 pb-2 mb-4;
+    }
+
+    /* Interactive table rows */
+    .table-row-interactive {
+        @apply transition-colors cursor-pointer;
+    }
+
+    .table-row-interactive:hover {
+        @apply bg-slate-50;
+    }
+
+    .table-row-interactive:active {
+        @apply bg-slate-100;
+    }
+
+    /* Badge with pulse animation for urgent items */
+    .badge-urgent {
+        @apply animate-pulse-subtle;
+    }
+}
+
+@layer utilities {
+    /* Hide scrollbar but keep functionality */
+    .scrollbar-hide {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
+    .scrollbar-hide::-webkit-scrollbar {
+        display: none;
+    }
+
+    /* Animate fade in */
+    .animate-fade-in {
+        animation: fadeIn 0.2s ease-out;
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(-4px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* Subtle scale on press */
+    .press-scale {
+        @apply transition-transform active:scale-[0.98];
+    }
+
+    /* Subtle pulse for attention */
+    .animate-pulse-subtle {
+        animation: pulseSubtle 2s ease-in-out infinite;
+    }
+
+    @keyframes pulseSubtle {
+        0%, 100% {
+            opacity: 1;
+        }
+        50% {
+            opacity: 0.7;
+        }
+    }
+
+    /* Slide in from right */
+    .animate-slide-in-right {
+        animation: slideInRight 0.2s ease-out;
+    }
+
+    @keyframes slideInRight {
+        from {
+            opacity: 0;
+            transform: translateX(8px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    /* Success checkmark animation */
+    .animate-check {
+        animation: checkBounce 0.3s ease-out;
+    }
+
+    @keyframes checkBounce {
+        0% {
+            transform: scale(0);
+        }
+        50% {
+            transform: scale(1.2);
+        }
+        100% {
+            transform: scale(1);
+        }
+    }
+
+    /* Focus ring for accessibility */
+    .focus-ring {
+        @apply focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2;
+    }
+
+    /* Skip link for keyboard navigation */
+    .skip-link {
+        @apply sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4
+               focus:z-50 focus:px-4 focus:py-2 focus:bg-primary-600 focus:text-white
+               focus:rounded-md focus:shadow-lg;
+    }
+}

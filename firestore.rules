@@ -1,0 +1,43 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Helper function to check role
+    function hasRole(role) {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == role;
+    }
+
+    match /users/{userId} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null && (
+        hasRole('admin') || 
+        (request.auth.uid == userId && (
+           (resource == null || request.resource.data.role == resource.data.role)
+        ))
+      );
+    }
+    
+    match /cases/{caseId} {
+      // Visibility Logic:
+      // Admin/Manager: See all
+      // Staff/Viewer: See only if assignedTo matches their email
+      allow read: if request.auth != null && (
+          hasRole('admin') || 
+          hasRole('manager') || 
+          resource.data.assignedTo == request.auth.token.email
+      );
+      
+      // Write Logic:
+      // Admin/Manager: Full create/update
+      // Staff: Update ONLY if assigned to them (and restricted fields ideally, but full update for simple v1)
+      allow create: if request.auth != null && (hasRole('admin') || hasRole('manager') || hasRole('staff'));
+      allow update: if request.auth != null && (
+          hasRole('admin') || 
+          hasRole('manager') || 
+          (hasRole('staff') && resource.data.assignedTo == request.auth.token.email)
+      );
+      
+      allow delete: if hasRole('admin');
+    }
+  }
+}

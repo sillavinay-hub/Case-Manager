@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import React, { useState } from 'react';
 import type { Case } from '../../types';
 
 type Status = Case['status'];
@@ -14,7 +14,7 @@ interface QuickActionsProps {
 }
 
 // ... (statusTransitions remains same)
-const statusTransitions: Record<Status, { next: Status; label: string; icon: JSX.Element }[]> = {
+const statusTransitions: Record<Status, { next: Status; label: string; icon: React.ReactNode }[]> = {
     open: [
         {
             next: 'in_progress',
@@ -60,7 +60,7 @@ const statusTransitions: Record<Status, { next: Status; label: string; icon: JSX
     ],
 };
 
-export default function QuickActions({ caseId, currentStatus, onStatusChange, onView, canEdit, isPinned, onTogglePin }: QuickActionsProps) {
+export default function QuickActions({ caseId: _caseId, currentStatus, onStatusChange, onView, canEdit, isPinned, onTogglePin }: QuickActionsProps) {
     const [loading, setLoading] = useState<Status | null>(null);
     const [pinning, setPinning] = useState(false);
     const transitions = statusTransitions[currentStatus] || [];

@@ -1,4 +1,4 @@
-import { collection, addDoc, query, orderBy, limit, getDocs, Timestamp, onSnapshot } from 'firebase/firestore';
+import { collection, addDoc, query, orderBy, limit, getDocs, onSnapshot } from 'firebase/firestore';
 import { db } from '../config/firebase';
 import type { ActivityLog } from '../types';
 

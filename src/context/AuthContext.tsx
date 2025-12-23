@@ -31,7 +31,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
                 try {
                     const userDoc = await getDoc(doc(db, 'users', firebaseUser.uid));
                     if (userDoc.exists()) {
-                        setUserProfile(userDoc.data() as UserProfile);
+                        setUserProfile({
+                            uid: userDoc.id,
+                            ...userDoc.data()
+                        } as UserProfile);
                     } else {
                         console.log("No user profile found");
                         setUserProfile(null);

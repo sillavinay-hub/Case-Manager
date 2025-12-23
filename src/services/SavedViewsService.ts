@@ -1,4 +1,4 @@
-import { collection, addDoc, deleteDoc, doc, getDocs, query, where, orderBy } from 'firebase/firestore';
+import { collection, addDoc, deleteDoc, doc, getDocs, query, where } from 'firebase/firestore';
 import { db } from '../config/firebase';
 import type { SavedView } from '../types';
 

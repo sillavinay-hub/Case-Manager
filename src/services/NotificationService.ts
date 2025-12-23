@@ -1,4 +1,4 @@
-import { collection, addDoc, query, where, orderBy, limit, getDocs, updateDoc, doc, onSnapshot, Timestamp } from 'firebase/firestore';
+import { collection, addDoc, query, orderBy, limit, updateDoc, doc, onSnapshot, Timestamp } from 'firebase/firestore';
 import { db } from '../config/firebase';
 
 export interface Notification {

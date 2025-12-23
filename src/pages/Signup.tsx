@@ -24,8 +24,16 @@ export default function Signup() {
 
             navigate('/cases');
         } catch (err: any) {
-            setError(err.message || 'Failed to create account.');
             console.error(err);
+            if (err.code === 'auth/email-already-in-use') {
+                setError('This email is already registered. Please login instead.');
+            } else if (err.code === 'auth/weak-password') {
+                setError('Password should be at least 6 characters.');
+            } else if (err.code === 'auth/invalid-email') {
+                setError('Please enter a valid email address.');
+            } else {
+                setError('Failed to create account. Please try again.');
+            }
         }
     };
 

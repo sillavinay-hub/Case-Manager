@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { ActivityService, type ActivityLog } from '../services/ActivityService';
+import { ActivityService } from '../services/ActivityService';
+import type { ActivityLog } from '../types';
 
 interface ActivityTimelineProps {
     caseId: string;

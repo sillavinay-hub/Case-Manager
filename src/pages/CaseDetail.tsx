@@ -112,6 +112,54 @@ export default function CaseDetail() {
 
     // ...
 
+    // Helper for notifications
+    const notifyStatusChange = async (cId: string, caseTitle: string, assignedToEmail: string | undefined, newStatus: string, actor: any) => {
+        try {
+            // 1. Notify Assignee
+            if (assignedToEmail) {
+                const q = query(collection(db, 'users'), where('email', '==', assignedToEmail));
+                const snapshot = await getDocs(q);
+                if (!snapshot.empty) {
+                    const targetUserId = snapshot.docs[0].id;
+                    if (targetUserId !== actor?.uid) {
+                        await NotificationService.notifyUser(targetUserId, {
+                            type: 'status_change',
+                            caseId: cId,
+                            caseTitle: caseTitle || 'Case',
+                            message: `Status updated to ${newStatus}`,
+                            link: `/cases/${cId}`
+                        });
+                    }
+                }
+            }
+
+            // 2. Notify Leadership (Admins & Managers)
+            const leadershipQuery = query(
+                collection(db, 'users'),
+                where('role', 'in', ['admin', 'manager'])
+            );
+            const leadershipSnapshot = await getDocs(leadershipQuery);
+
+            const notifyPromises = leadershipSnapshot.docs.map(async (doc) => {
+                const leaderId = doc.id;
+                const isAssignee = doc.data().email === assignedToEmail;
+                // Don't notify if actor or if they were already notified as assignee
+                if (leaderId !== actor?.uid && !isAssignee) {
+                    await NotificationService.notifyUser(leaderId, {
+                        type: 'status_change',
+                        caseId: cId,
+                        caseTitle: caseTitle || 'Case',
+                        message: `Case status updated to ${newStatus} by ${actor?.name}`,
+                        link: `/cases/${cId}`
+                    });
+                }
+            });
+            await Promise.all(notifyPromises);
+        } catch (err) {
+            console.error("Error sending notification:", err);
+        }
+    };
+
     const processUpdate = async (reason?: string) => {
         if (!id || !caseData) return;
 
@@ -188,23 +236,15 @@ export default function CaseDetail() {
                         }
                     }
 
-                    // Notify on Status Change (notify assignee if not the one changing it)
-                    if (change.action === 'status_changed' && caseData.assignedTo) {
-                        // Find assignee UID
-                        const q = query(collection(db, 'users'), where('email', '==', caseData.assignedTo));
-                        const snapshot = await getDocs(q);
-                        if (!snapshot.empty) {
-                            const targetUserId = snapshot.docs[0].id;
-                            if (targetUserId !== userProfile?.uid) {
-                                await NotificationService.notifyUser(targetUserId, {
-                                    type: 'status_change',
-                                    caseId: id,
-                                    caseTitle: formData.title || caseData.title || 'Case',
-                                    message: `Status updated to ${change.details.after}`,
-                                    link: `/cases/${id}`
-                                });
-                            }
-                        }
+                    // Notify on Status Change via Helper
+                    if (change.action === 'status_changed') {
+                        await notifyStatusChange(
+                            id,
+                            formData.title || caseData.title,
+                            caseData.assignedTo,
+                            change.details.after,
+                            userProfile
+                        );
                     }
                 } catch (err) {
                     console.error("Error sending notification:", err);
@@ -548,6 +588,15 @@ export default function CaseDetail() {
                                 reason: reason || 'User closed via quick action',
                             }
                         });
+
+                        // Notifications
+                        await notifyStatusChange(
+                            id,
+                            caseData.title,
+                            caseData.assignedTo,
+                            'closed',
+                            userProfile
+                        );
 
                         setCaseData({ ...caseData, status: 'closed' });
                         setShowCloseConfirm(false);

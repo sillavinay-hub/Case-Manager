@@ -18,6 +18,7 @@ import {
     QuickActions,
     PromptDialog,
 } from '../components/ui';
+import CaseAnalyticsWidget from '../components/CaseAnalyticsWidget';
 import RecentActivityWidget from '../components/RecentActivityWidget';
 
 type Status = Case['status'];
@@ -51,6 +52,7 @@ export default function CaseList() {
     const [savedViews, setSavedViews] = useState<SavedView[]>([]);
     const [showSaveViewDialog, setShowSaveViewDialog] = useState(false);
     const [savingView, setSavingView] = useState(false);
+    const [analyticsRefreshTrigger, setAnalyticsRefreshTrigger] = useState(0);
 
     const CASES_PER_PAGE = 25;
     const isAdminOrManager = ['admin', 'manager'].includes(userProfile?.role || '');
@@ -193,10 +195,10 @@ export default function CaseList() {
             status: newStatus,
             updatedAt: new Date().toISOString()
         });
-        // Update local state optimistically
         setCases(prev => prev.map(c =>
             c.id === caseId ? { ...c, status: newStatus } : c
         ));
+        setAnalyticsRefreshTrigger(prev => prev + 1);
     };
 
     const handleTogglePin = async (caseId: string) => {
@@ -264,6 +266,9 @@ export default function CaseList() {
                     </Link>
                 )}
             </div>
+
+            {/* Analytics Widget */}
+            <CaseAnalyticsWidget refreshTrigger={analyticsRefreshTrigger} />
 
             {/* Pinned Cases Section */}
             {pinnedCases.length > 0 && !hasActiveFilters && (

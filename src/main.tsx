@@ -4,7 +4,7 @@ import App from './App'
 import './index.css'
 import { AuthProvider } from './context/AuthContext'
 import { BrowserRouter } from 'react-router-dom'
-
+console.log("Current API Key:", import.meta.env.VITE_FIREBASE_API_KEY);
 ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
   <React.StrictMode>
     <BrowserRouter>
